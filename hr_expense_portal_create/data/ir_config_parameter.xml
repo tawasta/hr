@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo noupdate="1">
+    <record id="receipt_max_size_mb" model="ir.config_parameter">
+        <field name="key">hr_expense_portal_create.receipt_max_size_mb</field>
+        <field name="value">10</field>
+    </record>
+    <record id="require_address" model="ir.config_parameter">
+        <field name="key">hr_expense_portal_create.require_address</field>
+        <field name="value">False</field>
+    </record>
+</odoo>

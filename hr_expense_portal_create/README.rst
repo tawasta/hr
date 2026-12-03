@@ -184,6 +184,28 @@ To make a product selectable in the portal:
 * Set the company correctly, or leave company empty for a shared product.
 * Set ``Sequence`` to control portal ordering.
 
+Receipt file size
+-----------------
+
+The maximum size of one receipt file is set in megabytes with the system
+parameter ``hr_expense_portal_create.receipt_max_size_mb``. The default is 10.
+
+When the user selects a file that is too large, the selection is cleared and
+the form tells the maximum size. The server checks the size again and rejects
+the whole form before saving anything. An invalid value falls back to the
+default.
+
+The size of the whole form, all receipts together, is still limited by Odoo's
+``web.max_file_upload_size`` (128 MB by default).
+
+Required address
+----------------
+
+Set the system parameter ``hr_expense_portal_create.require_address`` to
+``True`` to make street, ZIP, city and country required on the portal form.
+The default is ``False``. The server checks the fields too, before saving
+anything.
+
 Security
 ========
 
@@ -208,6 +230,15 @@ Expense creation is performed through the portal controller and validates:
 * Product must be allowed for the current company
 * Quantity must be greater than zero
 * Unit price must be greater than zero
+* Each receipt file must be within the maximum file size
+* Street, ZIP, city and country are required when the required address
+  setting is on
+
+Required fields are marked with a red asterisk on the form.
+
+A rejected form saves nothing: privacy consents, bank account and address
+details are rolled back, and receipts are stored only after all lines are
+valid.
 * Required privacy consents must be accepted
 * Personal Identification Number is required if the partner does not already
   have an encrypted value

@@ -16,7 +16,14 @@
                 </div>
             </t>
 
-            <t t-if="request.params.get('create_error')">
+            <t t-if="request.params.get('create_error') == 'file_size'">
+                <div class="alert alert-danger d-flex align-items-center" role="alert">
+                    <i class="fa fa-exclamation-triangle me-2" />
+                    <div
+                    >A receipt file was too large. Choose a smaller file and try again.</div>
+                </div>
+            </t>
+            <t t-elif="request.params.get('create_error')">
                 <div class="alert alert-danger d-flex align-items-center" role="alert">
                     <i class="fa fa-exclamation-triangle me-2" />
                     <div
@@ -120,7 +127,10 @@
                                     <div class="col-12 col-md-6">
                                         <label
                                             class="form-label"
-                                        >Personal Identification Number</label>
+                                        >Personal Identification Number <span
+                                                t-if="not partner.encrypted_social_security_number"
+                                                class="text-danger"
+                                            >*</span></label>
                                         <input
                                             type="text"
                                             class="form-control"
@@ -143,13 +153,17 @@
                                     </div>
 
                                     <div class="col-12">
-                                        <label class="form-label">Street</label>
+                                        <label class="form-label">Street <span
+                                                t-if="require_address"
+                                                class="text-danger"
+                                            >*</span></label>
                                         <input
                                             type="text"
                                             class="form-control"
                                             name="partner_street"
                                             t-att-value="(partner and partner.street) or ''"
                                             autocomplete="street-address"
+                                            t-att-required="'required' if require_address else None"
                                         />
                                     </div>
 
@@ -165,33 +179,45 @@
                                     </div>
 
                                     <div class="col-12 col-md-4">
-                                        <label class="form-label">ZIP</label>
+                                        <label class="form-label">ZIP <span
+                                                t-if="require_address"
+                                                class="text-danger"
+                                            >*</span></label>
                                         <input
                                             type="text"
                                             class="form-control"
                                             name="partner_zip"
                                             t-att-value="(partner and partner.zip) or ''"
                                             autocomplete="postal-code"
+                                            t-att-required="'required' if require_address else None"
                                         />
                                     </div>
 
                                     <div class="col-12 col-md-4">
-                                        <label class="form-label">City</label>
+                                        <label class="form-label">City <span
+                                                t-if="require_address"
+                                                class="text-danger"
+                                            >*</span></label>
                                         <input
                                             type="text"
                                             class="form-control"
                                             name="partner_city"
                                             t-att-value="(partner and partner.city) or ''"
                                             autocomplete="address-level2"
+                                            t-att-required="'required' if require_address else None"
                                         />
                                     </div>
 
                                     <div class="col-12 col-md-6">
-                                        <label class="form-label">Country</label>
+                                        <label class="form-label">Country <span
+                                                t-if="require_address"
+                                                class="text-danger"
+                                            >*</span></label>
                                         <select
                                             class="form-select"
                                             name="partner_country_id"
                                             id="partner_country_id"
+                                            t-att-required="'required' if require_address else None"
                                         >
                                             <option value="">Select country…</option>
                                             <t t-foreach="countries" t-as="c">
@@ -208,7 +234,9 @@
                                     <div class="col-12 col-md-6">
                                         <label
                                             class="form-label"
-                                        >Bank Account (IBAN)</label>
+                                        >Bank Account (IBAN) <span
+                                                class="text-danger"
+                                            >*</span></label>
                                         <input
                                             type="text"
                                             class="form-control"
@@ -503,7 +531,13 @@
                                                             name="receipt___IDX__"
                                                             accept="image/*,application/pdf"
                                                             multiple="multiple"
+                                                            t-att-data-max-size-mb="receipt_max_size_mb"
+                                                            aria-describedby="receipt_size___IDX__ receipt_error___IDX__"
                                                         />
+                                                        <div
+                                                            id="receipt_error___IDX__"
+                                                            class="invalid-feedback"
+                                                        >A selected file was too large, so the selection was cleared. Choose the files again without it.</div>
                                                         <div
                                                             class="form-text text-muted mt-1"
                                                         >
@@ -512,6 +546,12 @@
                                                             />
                                                             You can select multiple files at once (Ctrl/⌘ or Shift).
                                                         </div>
+                                                        <div
+                                                            id="receipt_size___IDX__"
+                                                            class="form-text text-muted"
+                                                        >Maximum size per file: <t
+                                                                t-out="receipt_max_size_mb"
+                                                            /> MB</div>
                                                     </div>
 
                                                     <div class="col-12">

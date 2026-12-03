@@ -56,6 +56,10 @@ publicWidget.registry.PortalExpenseModalMulti = publicWidget.Widget.extend({
             }
         );
 
+        this.$modal.on("change", "input[type='file'][data-max-size-mb]", (ev) => {
+            this._rejectTooLargeReceipts(ev.currentTarget);
+        });
+
         // Live HETU validation
         this.$modal.on("input blur", "#partner_ssn_input", (ev) => {
             this._validateHetu($(ev.currentTarget).val());
@@ -75,6 +79,20 @@ publicWidget.registry.PortalExpenseModalMulti = publicWidget.Widget.extend({
         });
 
         return this._super(...arguments);
+    },
+
+    /**
+     * Clear the selection when a file is over the limit, so the form is not
+     * sent in vain. The server checks the size again.
+     */
+    _rejectTooLargeReceipts(input) {
+        const maxBytes = parseInt(input.dataset.maxSizeMb, 10) * 1024 * 1024;
+        const tooLarge = [...input.files].some((file) => file.size > maxBytes);
+        input.classList.toggle("is-invalid", tooLarge);
+        input.setAttribute("aria-invalid", String(tooLarge));
+        if (tooLarge) {
+            input.value = "";
+        }
     },
 
     _nextIndex() {

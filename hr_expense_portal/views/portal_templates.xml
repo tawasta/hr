@@ -124,7 +124,7 @@
                             <tr class="table-light">
                                 <th colspan="5">
                                     <t t-if="groupby == 'state'">
-                                        <t t-esc="records[0].state" />
+                                        <span t-field="records[0].state" />
                                     </t>
                                     <t t-elif="groupby == 'month'">
                                         <t t-esc="records[0].date" />
@@ -207,7 +207,7 @@
                                             else 'bg-danger' if st == 'refused'
                                             else 'bg-light text-dark'}"
                                         >
-                                            <t t-esc="st" />
+                                            <span t-field="e.state" />
                                         </span>
                                     </td>
 
@@ -281,7 +281,7 @@
                                     else 'bg-danger' if st == 'refused'
                                     else 'bg-light text-dark'}"
                                 >
-                                    <t t-esc="st" />
+                                    <span t-field="expense.state" />
                                 </span>
                             </div>
                         </div>
@@ -305,7 +305,7 @@
                                     t-if="expense.payment_mode"
                                 >
                                     <span class="text-muted">Paid By</span>
-                                    <span t-esc="expense.payment_mode" />
+                                    <span t-field="expense.payment_mode" />
                                 </div>
 
                                 <div
@@ -444,7 +444,7 @@
                                         else 'bg-danger' if st == 'cancel'
                                         else 'bg-light text-dark'}"
                                     >
-                                        <t t-esc="st" />
+                                        <span t-field="s.state" />
                                     </span>
                                 </td>
                                 <td class="text-end">
