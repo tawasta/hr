@@ -1,14 +1,21 @@
 import base64
 import logging
+import os
 from datetime import date, datetime
 
 from odoo import _, http
 from odoo.exceptions import ValidationError
 from odoo.http import request
+from odoo.tools import str2bool
 
 from odoo.addons.hr_expense_portal.controllers.main import HrExpenseCustomerPortal
 
 _logger = logging.getLogger(__name__)
+
+RECEIPT_MAX_SIZE_PARAM = "hr_expense_portal_create.receipt_max_size_mb"
+DEFAULT_RECEIPT_MAX_SIZE_MB = 10
+REQUIRE_ADDRESS_PARAM = "hr_expense_portal_create.require_address"
+REQUIRED_ADDRESS_FIELDS = ("partner_street", "partner_zip", "partner_city")
 
 
 class HrExpenseCustomerPortalCreate(HrExpenseCustomerPortal):
@@ -60,6 +67,63 @@ class HrExpenseCustomerPortalCreate(HrExpenseCustomerPortal):
 
         _logger.warning("Invalid date input %r, falling back to today.", raw_date)
         return date.today().isoformat()
+
+    def _receipt_max_size_mb(self):
+        # sudo: portal users cannot read system parameters
+        value = (
+            request.env["ir.config_parameter"]
+            .sudo()
+            .get_param(RECEIPT_MAX_SIZE_PARAM, DEFAULT_RECEIPT_MAX_SIZE_MB)
+        )
+        try:
+            size_mb = int(value)
+        except (TypeError, ValueError):
+            size_mb = 0
+        if size_mb > 0:
+            return size_mb
+        # A bad value must not break the form for every user
+        _logger.warning(
+            "Invalid %s: %r, using %s instead",
+            RECEIPT_MAX_SIZE_PARAM,
+            value,
+            DEFAULT_RECEIPT_MAX_SIZE_MB,
+        )
+        return DEFAULT_RECEIPT_MAX_SIZE_MB
+
+    def _require_address(self):
+        # sudo: portal users cannot read system parameters
+        value = (
+            request.env["ir.config_parameter"].sudo().get_param(REQUIRE_ADDRESS_PARAM)
+        )
+        return str2bool((value or "").strip(), False)
+
+    def _is_address_missing(self, post):
+        if not self._require_address():
+            return False
+        if any(
+            not (post.get(field) or "").strip() for field in REQUIRED_ADDRESS_FIELDS
+        ):
+            return True
+        # The country is saved through _to_int, so "0" or text would save no country
+        country_id = self._to_int(post.get("partner_country_id"), 0)
+        return (
+            country_id <= 0
+            or not request.env["res.country"].browse(country_id).exists()
+        )
+
+    def _has_too_large_receipt(self):
+        """The browser check can be bypassed, so the size is checked here too."""
+        max_bytes = self._receipt_max_size_mb() * 1024 * 1024
+        for _field, upload in request.httprequest.files.items(multi=True):
+            upload.stream.seek(0, os.SEEK_END)
+            size = upload.stream.tell()
+            upload.stream.seek(0)
+            if size > max_bytes:
+                _logger.warning(
+                    "PORTAL EXPENSE CREATE: receipt too large (%d bytes)", size
+                )
+                return True
+        return False
 
     def _create_attachments(self, uploads):
         Attachment = request.env["ir.attachment"].sudo()
@@ -160,6 +224,8 @@ class HrExpenseCustomerPortalCreate(HrExpenseCustomerPortal):
                     "partner_iban": bank.acc_number if bank else "",
                     "countries": Country.search([], order="name asc"),
                     "currency_symbol": company.currency_id.symbol or "",
+                    "receipt_max_size_mb": self._receipt_max_size_mb(),
+                    "require_address": self._require_address(),
                 }
             )
         except Exception as e:
@@ -178,6 +244,13 @@ class HrExpenseCustomerPortalCreate(HrExpenseCustomerPortal):
         employee = self._portal_employee()
         company = request.env.company
 
+        # Checked before anything is written, so a rejected form changes nothing
+        if self._has_too_large_receipt():
+            return request.redirect("/my/expenses?create_error=file_size")
+        if self._is_address_missing(post):
+            _logger.warning("PORTAL EXPENSE CREATE: missing required address details")
+            return request.redirect("/my/expenses?create_error=1")
+
         partner = employee.sudo().work_contact_id
         if partner:
             ok_privacy = self._create_privacy_consents(post, partner)
@@ -189,6 +262,8 @@ class HrExpenseCustomerPortalCreate(HrExpenseCustomerPortal):
             _logger.warning(
                 "PORTAL EXPENSE CREATE: missing personal identification number"
             )
+            # Undo the privacy consents saved above
+            request.env.cr.rollback()
             return request.redirect("/my/expenses?create_error=1")
         partner_street = (post.get("partner_street") or "").strip()
         partner_street2 = (post.get("partner_street2") or "").strip()
@@ -254,6 +329,8 @@ class HrExpenseCustomerPortalCreate(HrExpenseCustomerPortal):
 
         if not indices:
             _logger.warning("PORTAL EXPENSE CREATE: no line_idx provided")
+            # Undo the consents, bank account and partner details saved above
+            request.env.cr.rollback()
             return request.redirect("/my/expenses?create_error=1")
 
         allowed_products = self._allowed_products(company)
@@ -261,7 +338,7 @@ class HrExpenseCustomerPortalCreate(HrExpenseCustomerPortal):
 
         expense_vals_list = []
         kept_indices = []
-        attachments_by_index = {}
+        uploads_by_index = {}
 
         any_invalid = False
         invalid_indices = []
@@ -353,8 +430,7 @@ class HrExpenseCustomerPortalCreate(HrExpenseCustomerPortal):
             kept_indices.append(idx)
 
             uploads = request.httprequest.files.getlist(f"receipt_{idx}") or []
-            uploads = [u for u in uploads if getattr(u, "filename", None)]
-            attachments_by_index[idx] = self._create_attachments(uploads)
+            uploads_by_index[idx] = [u for u in uploads if getattr(u, "filename", None)]
 
         if not expense_vals_list or any_invalid:
             _logger.warning(
@@ -362,7 +438,15 @@ class HrExpenseCustomerPortalCreate(HrExpenseCustomerPortal):
                 any_invalid,
                 len(expense_vals_list),
             )
+            # Undo the consents, bank account and partner details saved above
+            request.env.cr.rollback()
             return request.redirect("/my/expenses?create_error=1")
+
+        # Created only for a valid form, so a rejected one leaves no files behind
+        attachments_by_index = {
+            idx: self._create_attachments(uploads)
+            for idx, uploads in uploads_by_index.items()
+        }
 
         try:
             expenses = request.env["hr.expense"].sudo().create(expense_vals_list)

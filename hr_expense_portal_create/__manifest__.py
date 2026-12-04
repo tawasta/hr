@@ -21,7 +21,7 @@
 {
     "name": "HR Expense Portal - Create Expenses",
     "summary": "HR Expense Portal - Create Expenses",
-    "version": "17.0.1.0.0",
+    "version": "17.0.1.1.0",
     "category": "Human Resources",
     "website": "https://github.com/tawasta/hr",
     "author": "Futural",
@@ -37,6 +37,7 @@
     ],
     "data": [
         "security/ir.model.access.csv",
+        "data/ir_config_parameter.xml",
         "views/portal_templates.xml",
         "views/employee.xml",
         "views/product.xml",

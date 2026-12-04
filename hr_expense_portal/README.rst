@@ -57,6 +57,8 @@ Within the portal users can:
 * View totals and detailed expense information
 * Download attachments and follow related communications
 
+Statuses and the payment mode are shown in the user's language.
+
 Credits
 =======
 
