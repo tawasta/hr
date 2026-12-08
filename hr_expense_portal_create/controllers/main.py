@@ -422,8 +422,6 @@ class HrExpenseCustomerPortalCreate(HrExpenseCustomerPortal):
                     "description": line_notes or False,
                     "currency_id": company.currency_id.id,
                     "total_amount_currency": total_amount_currency,
-                    # IMPORTANT: UI removed Paid-by, but model often needs this
-                    "payment_mode": "own_account",
                     "portal_manual_price": True,
                 }
             )

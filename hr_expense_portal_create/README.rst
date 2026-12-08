@@ -58,6 +58,9 @@ For portal-created expenses:
 * ``total_amount_currency`` is calculated as ``quantity * price_unit``.
 * Odoo's default quantity reset for zero-cost expense products is bypassed.
 * Odoo's default product-cost based unit price recomputation is bypassed.
+* "Paid By" (``payment_mode``) is not set by the portal: the expense gets
+  Odoo's default, or the expense category's default when
+  ``hr_expense_category_payment_mode`` is installed.
 
 This allows values such as:
 
@@ -334,6 +337,7 @@ Contributors
 ------------
 
 * Valtteri Lattu <valtteri.lattu@futural.fi>
+* Jarmo Kortetjärvi <jarmo.kortetjarvi@futural.fi>
 
 Maintainer
 ----------

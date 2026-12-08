@@ -1,0 +1,62 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* hr_expense_category_payment_mode
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 17.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-08 00:00+0000\n"
+"PO-Revision-Date: 2026-12-08 00:00+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: hr_expense_category_payment_mode
+#: model:ir.model.fields.selection,name:hr_expense_category_payment_mode.selection__product_template__expense_payment_mode__company_account
+msgid "Company"
+msgstr "Yritys"
+
+#. module: hr_expense_category_payment_mode
+#: model:ir.model.fields,field_description:hr_expense_category_payment_mode.field_product_product__expense_payment_mode
+#: model:ir.model.fields,field_description:hr_expense_category_payment_mode.field_product_template__expense_payment_mode
+msgid "Default Paid By"
+msgstr "Oletusmaksaja"
+
+#. module: hr_expense_category_payment_mode
+#: model:ir.model.fields.selection,name:hr_expense_category_payment_mode.selection__product_template__expense_payment_mode__own_account
+msgid "Employee (to reimburse)"
+msgstr "Työntekijä (tulee hyvittää)"
+
+#. module: hr_expense_category_payment_mode
+#: model:ir.model,name:hr_expense_category_payment_mode.model_hr_expense
+msgid "Expense"
+msgstr "Kulu"
+
+#. module: hr_expense_category_payment_mode
+#: model:ir.model,name:hr_expense_category_payment_mode.model_hr_expense_split
+msgid "Expense Split"
+msgstr "Kulujen jako"
+
+#. module: hr_expense_category_payment_mode
+#: model:ir.model.fields,help:hr_expense_category_payment_mode.field_product_product__expense_payment_mode
+#: model:ir.model.fields,help:hr_expense_category_payment_mode.field_product_template__expense_payment_mode
+msgid ""
+"Paid By value proposed for new expenses of this category. Leave empty to "
+"keep the standard behaviour."
+msgstr ""
+"Maksaja, jota ehdotetaan tämän kululuokan uusille kuluille. Jätä tyhjäksi, "
+"jos haluat käyttää vakiotoimintaa."
+
+#. module: hr_expense_category_payment_mode
+#: model:ir.model,name:hr_expense_category_payment_mode.model_product_template
+msgid "Product"
+msgstr "Tuote"
+
+#. module: hr_expense_category_payment_mode
+#: model:ir.model,name:hr_expense_category_payment_mode.model_product_product
+msgid "Product Variant"
+msgstr "Tuotevariaatio"
