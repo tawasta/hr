@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <template
+        id="portal_my_expense_reports_state_name"
+        name="My Expense Reports: Portal Status Names"
+        inherit_id="hr_expense_portal.portal_my_expense_reports"
+    >
+        <!-- Anchor on the badge, not on its content: the content differs between
+             hr_expense_portal versions. t-out replaces the badge's content, and
+             the class replaces hr_expense_portal's colour rule with the
+             configured colour. -->
+        <xpath
+            expr="//t[@t-set='st'][@t-value='s.state']/following-sibling::span[1]"
+            position="attributes"
+        >
+            <attribute name="t-out">s.portal_state_name</attribute>
+            <attribute
+                name="t-attf-class"
+            >badge rounded-pill #{s.portal_state_badge_class}</attribute>
+        </xpath>
+    </template>
+
+    <template
+        id="portal_my_expenses_state_name"
+        name="My Expenses: Portal Status Names"
+        inherit_id="hr_expense_portal.portal_my_expenses"
+    >
+        <xpath expr="//t[@t-foreach='grouped_expenses']" position="before">
+            <t
+                t-set="expense_portal_state_names"
+                t-value="expenses._get_portal_state_names()"
+            />
+        </xpath>
+        <!-- The groups are expense statuses, so the header uses the expense
+             status name, not the report name of the group's first expense -->
+        <xpath expr="//t[@t-if=&quot;groupby == 'state'&quot;]" position="attributes">
+            <attribute
+                name="t-out"
+            >expense_portal_state_names[records[0].state]</attribute>
+        </xpath>
+        <xpath
+            expr="//t[@t-set='st'][@t-value='e.state']/following-sibling::span[1]"
+            position="attributes"
+        >
+            <attribute name="t-out">e.portal_state_name</attribute>
+            <attribute
+                name="t-attf-class"
+            >badge rounded-pill #{e.portal_state_badge_class}</attribute>
+        </xpath>
+    </template>
+
+    <template
+        id="portal_my_expense_state_name"
+        name="My Expense: Portal Status Names"
+        inherit_id="hr_expense_portal.portal_my_expense"
+    >
+        <xpath
+            expr="//t[@t-set='st'][@t-value='expense.state']/following-sibling::span[1]"
+            position="attributes"
+        >
+            <attribute name="t-out">expense.portal_state_name</attribute>
+            <attribute
+                name="t-attf-class"
+            >badge rounded-pill #{expense.portal_state_badge_class}</attribute>
+        </xpath>
+    </template>
+</odoo>

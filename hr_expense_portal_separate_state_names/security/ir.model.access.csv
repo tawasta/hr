@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_hr_expense_sheet_portal_state_manager,hr.expense.sheet.portal.state manager,model_hr_expense_sheet_portal_state,hr_expense.group_hr_expense_manager,1,1,1,1
+access_hr_expense_sheet_portal_state_user,hr.expense.sheet.portal.state user,model_hr_expense_sheet_portal_state,base.group_user,1,0,0,0
+access_hr_expense_sheet_portal_state_portal,hr.expense.sheet.portal.state portal,model_hr_expense_sheet_portal_state,base.group_portal,1,0,0,0
