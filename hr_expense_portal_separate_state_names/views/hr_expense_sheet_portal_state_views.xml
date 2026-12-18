@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="hr_expense_sheet_portal_state_view_tree" model="ir.ui.view">
+        <field name="name">hr.expense.sheet.portal.state.view.tree</field>
+        <field name="model">hr.expense.sheet.portal.state</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="state" />
+                <field name="name" />
+                <!-- Preview of the colour; secondary and light use the default badge -->
+                <field
+                    name="badge_color"
+                    widget="badge"
+                    decoration-primary="badge_color == 'primary'"
+                    decoration-info="badge_color == 'info'"
+                    decoration-success="badge_color == 'success'"
+                    decoration-warning="badge_color == 'warning'"
+                    decoration-danger="badge_color == 'danger'"
+                />
+            </tree>
+        </field>
+    </record>
+
+    <record id="hr_expense_sheet_portal_state_view_form" model="ir.ui.view">
+        <field name="name">hr.expense.sheet.portal.state.view.form</field>
+        <field name="model">hr.expense.sheet.portal.state</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="state" />
+                        <field name="name" />
+                        <field name="badge_color" />
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="hr_expense_sheet_portal_state_action" model="ir.actions.act_window">
+        <field name="name">Portal Status Names</field>
+        <field name="res_model">hr.expense.sheet.portal.state</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Give an expense report status a separate name for portal users
+            </p>
+            <p>
+                Statuses without a portal name are shown to portal users with their normal name.
+            </p>
+        </field>
+    </record>
+
+    <menuitem
+        id="hr_expense_sheet_portal_state_menu"
+        name="Portal Status Names"
+        parent="hr_expense.menu_hr_expense_configuration"
+        action="hr_expense_sheet_portal_state_action"
+        groups="hr_expense.group_hr_expense_manager"
+        sequence="50"
+    />
+</odoo>
