@@ -250,6 +250,15 @@ msgstr ""
 "pian."
 
 #. module: hr_expense_portal_create
+#: model:ir.model.fields,help:hr_expense_portal_create.field_product_product__portal_suggest_price
+msgid ""
+"Fill in the suggested portal price as an editable unit price when a portal "
+"user selects this expense category."
+msgstr ""
+"Täytä ehdotettu portaalihinta muokattavaksi yksikköhinnaksi, kun "
+"portaalikäyttäjä valitsee tämän kululajin."
+
+#. module: hr_expense_portal_create
 #: model:ir.model.fields,field_description:hr_expense_portal_create.field_hr_employee_ssn_decrypt_wizard__id
 msgid "ID"
 msgstr ""
@@ -393,6 +402,16 @@ msgid "Street 2"
 msgstr "Katuosoite (rivi 2)"
 
 #. module: hr_expense_portal_create
+#: model:ir.model.fields,field_description:hr_expense_portal_create.field_product_product__portal_suggest_price
+msgid "Suggest Price in Portal"
+msgstr "Ehdota hintaa portaalissa"
+
+#. module: hr_expense_portal_create
+#: model:ir.model.fields,field_description:hr_expense_portal_create.field_product_product__portal_suggested_price
+msgid "Suggested Price"
+msgstr "Ehdotettu hinta"
+
+#. module: hr_expense_portal_create
 #. odoo-python
 #: code:addons/hr_expense_portal_create/controllers/main.py:0
 #, python-format
@@ -428,6 +447,14 @@ msgstr "Matkan aloitus (pvm, aika ja osoite)"
 #: model_terms:ir.ui.view,arch_db:hr_expense_portal_create.portal_my_expenses_add_create_button
 msgid "Unit price <span class=\"text-danger\">*</span>"
 msgstr "Yksikköhinta <span class=\"text-danger\">*</span>"
+
+#. module: hr_expense_portal_create
+#: model:ir.model.fields,help:hr_expense_portal_create.field_product_product__portal_suggested_price
+msgid ""
+"Unit price suggested in the portal expense form, in the company currency."
+msgstr ""
+"Portaalin kulukorvauslomakkeella ehdotettava yksikköhinta yrityksen "
+"valuutassa."
 
 #. module: hr_expense_portal_create
 #: model_terms:ir.ui.view,arch_db:hr_expense_portal_create.portal_my_expenses_add_create_button

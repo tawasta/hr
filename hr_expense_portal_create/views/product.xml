@@ -27,4 +27,22 @@
         </field>
     </record>
 
+    <record id="product_product_view_form_expense_portal_price" model="ir.ui.view">
+        <field name="name">product.product.expense.form.portal.price</field>
+        <field name="model">product.product</field>
+        <field name="inherit_id" ref="hr_expense.product_product_expense_form_view" />
+        <field name="arch" type="xml">
+
+            <field name="standard_price" position="after">
+                <field name="portal_suggest_price" />
+                <field
+                    name="portal_suggested_price"
+                    class="w-25"
+                    invisible="not portal_suggest_price"
+                />
+            </field>
+
+        </field>
+    </record>
+
 </odoo>
