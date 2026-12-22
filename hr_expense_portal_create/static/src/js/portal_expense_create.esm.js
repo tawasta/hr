@@ -47,6 +47,26 @@ publicWidget.registry.PortalExpenseModalMulti = publicWidget.Widget.extend({
             }
         });
 
+        // Registered before the header update, so the header shows the price
+        // correctly, e.g. 1 x 12,50€
+
+        this.$modal.on(
+            "change",
+            ".js-expense-line-card select[name^='line_product_id_']",
+            (ev) => {
+                this._applySuggestedPrice(ev.currentTarget);
+            }
+        );
+
+        // Once the user edits the price, it is theirs and is never replaced
+        this.$modal.on(
+            "input",
+            ".js-expense-line-card input[name^='line_price_unit_']",
+            (ev) => {
+                delete ev.currentTarget.dataset.suggestedPrice;
+            }
+        );
+
         this.$modal.on(
             "input change",
             ".js-expense-line-card input, .js-expense-line-card select",
@@ -92,6 +112,32 @@ publicWidget.registry.PortalExpenseModalMulti = publicWidget.Widget.extend({
         input.setAttribute("aria-invalid", String(tooLarge));
         if (tooLarge) {
             input.value = "";
+        }
+    },
+
+    /**
+     * Fill in the selected category's suggested unit price. A price the user
+     * has edited is kept: only an empty field or a suggestion changes.
+     *
+     * @param {HTMLSelectElement} select The line's category select.
+     */
+    _applySuggestedPrice(select) {
+        const $card = $(select).closest(".js-expense-line-card");
+        const idx = $card.attr("data-idx");
+        const priceInput = $card.find(`[name="line_price_unit_${idx}"]`)[0];
+        // Text the number field cannot parse reads as "", but is not empty
+        if (!priceInput || priceInput.validity.badInput) return;
+
+        const isSuggested = "suggestedPrice" in priceInput.dataset;
+        if (priceInput.value && !isSuggested) return;
+
+        const option = select.options[select.selectedIndex];
+        const suggestion = (option && option.dataset.suggestedPrice) || "";
+        priceInput.value = suggestion;
+        if (suggestion) {
+            priceInput.dataset.suggestedPrice = suggestion;
+        } else {
+            delete priceInput.dataset.suggestedPrice;
         }
     },
 

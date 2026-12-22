@@ -104,6 +104,16 @@ portal:
 * ``can_be_expensed = True``
 * Product has no company, or product company matches the current company
 
+Suggested unit price
+--------------------
+
+An expense category can suggest a unit price in the portal. When the portal
+user selects the category, its suggested price is filled in as the unit price,
+and the user can change it.
+
+* A price already typed by the user is kept when the category is changed. 
+* The suggested price is rounded to the company currency. 
+
 Partner and employee details
 ----------------------------
 
@@ -186,6 +196,11 @@ To make a product selectable in the portal:
 * Enable ``Can be Expensed``.
 * Set the company correctly, or leave company empty for a shared product.
 * Set ``Sequence`` to control portal ordering.
+
+To suggest a unit price in the portal, open the expense category under
+Expenses > Configuration > Expense Categories, enable
+``Suggest Price in Portal`` and set ``Suggested Price``. The price is set per
+company.
 
 Receipt file size
 -----------------
@@ -338,6 +353,7 @@ Contributors
 
 * Valtteri Lattu <valtteri.lattu@futural.fi>
 * Jarmo Kortetjärvi <jarmo.kortetjarvi@futural.fi>
+* Timo Talvitie <timo.talvitie@futural.fi>
 
 Maintainer
 ----------

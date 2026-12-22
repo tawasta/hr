@@ -454,6 +454,7 @@
                                                             >
                                                                 <option
                                                                     t-att-value="p.id"
+                                                                    t-att-data-suggested-price="p._get_portal_suggested_price() or None"
                                                                 ><t
                                                                         t-esc="p.display_name"
                                                                     /></option>
